@@ -1,0 +1,8 @@
+/etc/
+/etc/hosts
+/etc/mtab
+/etc/pacman.conf
+/etc/pacman.d/
+/etc/pacman.d/mirrorlist
+/usr/
+/usr/bin/bash

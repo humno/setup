@@ -1,0 +1,3 @@
+pipewire.socket   enabled enabled
+syncthing.service enabled disabled
+kdeconnect.service enabled disabled
