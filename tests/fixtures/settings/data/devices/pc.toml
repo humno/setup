@@ -1,0 +1,6 @@
+setup = "workstation"
+age_recipient = "age1pc"
+
+[settings]
+add = ["git/extra.conf"]
+remove = ["jetbrains-toolbox/IntelliJIdea2025.2/options/removed.xml", "visual-studio-code/snippets/old/"]

@@ -6,6 +6,8 @@ add_library(humno_setup STATIC
     key.c
     overlay.c
     packages.c
+    probe.c
+    probe_tree.c
     render.c
     report.c
     services.c

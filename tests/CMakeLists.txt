@@ -1,11 +1,20 @@
 set(HUMNO_SETUP_TEST_SOURCES
+    machine_fixture.c
     main.c
+    settings_fixture.c
     support.c
     test_cli.c
     test_config.c
     test_context.c
     test_expected.c
+    test_key.c
     test_overlay.c
+    test_packages.c
+    test_render.c
+    test_services.c
+    test_settings.c
+    test_snapshot.c
+    test_system_files.c
 )
 
 add_executable(humno-setup-tests ${HUMNO_SETUP_TEST_SOURCES})

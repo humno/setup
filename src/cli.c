@@ -119,7 +119,8 @@ static int command_item(humno_context *context, const char *thing, bool keep, FI
 
 static int command_init(const char *const *words, size_t count, FILE *output, FILE *error_output,
                         command_runner *runner) {
-    named_option options[] = { { "device", NULL }, { "data", NULL }, { "catalog", NULL }, { "chezmoi", NULL } };
+    named_option options[] = { { "--device", NULL }, { "--data", NULL }, { "--catalog", NULL },
+                               { "--chezmoi", NULL } };
     const char *problem = NULL;
     if (!options_read(words, count, options, COUNT_OF(options), &problem)) {
         fprintf(error_output, "init: '%s' is not an option with a value\n%s", problem, humno_cli_usage());
