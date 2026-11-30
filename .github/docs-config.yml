@@ -1,0 +1,3 @@
+kind: generic
+title: humno/setup
+description: Keeps one setup across a person's devices, the way git status keeps a worktree, against the humno catalog and a data repo you own.

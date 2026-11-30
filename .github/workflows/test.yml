@@ -1,0 +1,31 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    uses: intisy/workflows/.github/workflows/container-test.yml@main
+    with:
+      dockerfile: ci/Dockerfile
+      context: ci
+      command: sh ci/build-and-test.sh
+    secrets:
+      envPAT: ${{ secrets.PAT }}
+
+  arch:
+    uses: intisy/workflows/.github/workflows/container-test.yml@main
+    with:
+      dockerfile: ci/arch.Dockerfile
+      context: ci
+      command: sh ci/test-arch.sh
+    secrets:
+      envPAT: ${{ secrets.PAT }}
+
+  promote:
+    needs: [test, arch]
+    uses: intisy/workflows/.github/workflows/promote.yml@main
+    permissions:
+      contents: write
