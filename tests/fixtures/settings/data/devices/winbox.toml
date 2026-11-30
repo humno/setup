@@ -1,0 +1,2 @@
+[apps]
+add = ["cache-tool", "git", "visual-studio-code"]

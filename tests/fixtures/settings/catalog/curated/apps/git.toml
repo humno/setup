@@ -1,0 +1,18 @@
+id = "git"
+name = "Git"
+category = "development"
+
+[install.arch]
+packages = ["git"]
+
+[install.windows]
+winget = ["Git.Git"]
+
+[locations]
+windows = "%USERPROFILE%/.config/git"
+linux = "~/.config/git"
+macos = "~/.config/git"
+
+[files]
+settings = ["config", "credentials"]
+encrypted = ["credentials"]

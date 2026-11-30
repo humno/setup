@@ -1,0 +1,7 @@
+dbus-broker.service                enabled enabled
+bluetooth.service                  enabled disabled
+docker.service                     enabled disabled
+fstrim.timer                       enabled disabled
+getty@.service                     enabled enabled
+systemd-networkd.service           enabled disabled
+remote-fs.target                   enabled enabled

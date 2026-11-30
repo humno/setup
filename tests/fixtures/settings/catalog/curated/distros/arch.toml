@@ -1,0 +1,3 @@
+id = "arch"
+name = "Arch Linux"
+package_manager = "pacman"

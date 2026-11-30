@@ -2,11 +2,13 @@
 set -eu
 
 sh ci/test-linux.sh
+sh tests/integration/settings.sh build/linux/src/humno-setup /usr/local/bin/chezmoi
 
 cmake -S . -B build/windows -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=installer/cmake/toolchains/mingw-w64.cmake \
       -DHUMNO_STATIC=ON -DHUMNO_WARNINGS_AS_ERRORS=ON
 cmake --build build/windows --parallel
 ctest --test-dir build/windows --output-on-failure
+HUMNO_TEST_RUNNER=wine sh tests/integration/settings.sh build/windows/src/humno-setup.exe "$HUMNO_TEST_CHEZMOI_WINDOWS"
 
 cmake -S . -B build/musl -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=installer/cmake/toolchains/musl.cmake \
       -DHUMNO_STATIC=ON -DHUMNO_WARNINGS_AS_ERRORS=ON

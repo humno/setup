@@ -1,0 +1,19 @@
+warning: bash: /usr/share/man (No such file or directory)
+bash: 270 total files, 3 altered files
+warning: dbus: /usr/lib/dbus-daemon-launch-helper (GID mismatch)
+backup file: filesystem: /etc/hosts (Modification time mismatch)
+warning: filesystem: /etc/mtab (Symlink path mismatch)
+warning: filesystem: /etc/mtab (Modification time mismatch)
+filesystem: 113 total files, 2 altered files
+backup file: pacman: /etc/pacman.conf (Modification time mismatch)
+backup file: pacman: /etc/pacman.conf (Size mismatch)
+backup file: pacman: /etc/pacman.conf (SHA256 checksum mismatch)
+pacman: 247 total files, 1 altered file
+backup file: pacman-mirrorlist: /etc/pacman.d/mirrorlist (Modification time mismatch)
+backup file: pacman-mirrorlist: /etc/pacman.d/mirrorlist (Size mismatch)
+warning: sudo: /etc/sudoers (Permission denied)
+warning: sudo: /etc/sudoers.d (Permission denied)
+warning: systemd: /etc/systemd/system.conf (No such file or directory)
+backup file: filesystem: /etc/passwd (Modification time mismatch)
+backup file: filesystem: /etc/passwd (SHA256 checksum mismatch)
+backup file: filesystem: /etc/resolv.conf (Size mismatch)

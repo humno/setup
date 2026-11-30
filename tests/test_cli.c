@@ -104,3 +104,22 @@ UTEST(cli, a_context_command_without_a_device_is_an_environment_error) {
     free_outcome(&outcome);
     support_clear_environment();
 }
+
+UTEST(cli, init_reads_its_options_by_their_flags) {
+    use_fixture_device("laptop");
+    const char *const arguments[] = { "humno-setup", "init",      "--device",  "laptop", "--data", FIXTURE_DATA,
+                                      "--catalog",   FIXTURE_CATALOG, "--chezmoi", "chezmoi" };
+    cli_outcome outcome = run_cli(arguments, 10);
+    ASSERT_NE(HUMNO_EXIT_USAGE, outcome.exit_code);
+    ASSERT_TRUE(strstr(outcome.error_output, "is not an option") == NULL);
+    free_outcome(&outcome);
+    support_clear_environment();
+}
+
+UTEST(cli, init_with_an_unknown_option_is_a_usage_error) {
+    const char *const arguments[] = { "humno-setup", "init", "--colour", "blue" };
+    cli_outcome outcome = run_cli(arguments, 4);
+    ASSERT_EQ(HUMNO_EXIT_USAGE, outcome.exit_code);
+    ASSERT_TRUE(strstr(outcome.error_output, "'--colour' is not an option") != NULL);
+    free_outcome(&outcome);
+}

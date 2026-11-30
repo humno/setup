@@ -1,0 +1,19 @@
+id = "visual-studio-code"
+name = "Visual Studio Code"
+category = "development"
+
+[install.arch]
+aur = ["visual-studio-code-bin"]
+
+[install.windows]
+winget = ["Microsoft.VisualStudioCode"]
+
+[locations]
+windows = "%APPDATA%/Code/User"
+linux = "~/.config/Code/User"
+flatpak = "~/.var/app/com.visualstudio.code/config/Code/User"
+macos = "~/Library/Application Support/Code/User"
+
+[files]
+settings = ["settings.json", "keybindings.json", "snippets/"]
+local = ["workspaceStorage/"]
