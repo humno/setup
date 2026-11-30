@@ -21,6 +21,7 @@ typedef struct render_case {
 } render_case;
 
 static void open_case(render_case *test_case, const char *name, const char *device, humno_os os) {
+    memset(test_case, 0, sizeof *test_case);
     settings_fixture_create(&test_case->fixture, name);
     if (os == HUMNO_OS_WINDOWS) {
         settings_fixture_windows_environment(&test_case->fixture);
