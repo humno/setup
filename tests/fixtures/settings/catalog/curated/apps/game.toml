@@ -1,0 +1,20 @@
+id = "game"
+name = "Game"
+category = "gaming"
+
+[install.arch]
+packages = ["game"]
+
+[install.windows]
+winget = ["Example.Game"]
+
+[locations]
+windows = "%APPDATA%/Game"
+linux = "~/.game"
+
+[files]
+settings = ["options.txt"]
+portable = ["."]
+priority = 50
+backup = ["saves/"]
+local = ["cache/", "*/logs/"]

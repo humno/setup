@@ -3,6 +3,8 @@ set -eu
 
 sh ci/test-linux.sh
 sh tests/integration/settings.sh build/linux/src/humno-setup /usr/local/bin/chezmoi
+HUMNO_CARRIED_DRIVES=/dev/shm/humno-carried-drives sh tests/integration/carried.sh build/linux/src/humno-setup \
+    /usr/local/bin/chezmoi
 
 cmake -S . -B build/windows -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=installer/cmake/toolchains/mingw-w64.cmake \
       -DHUMNO_STATIC=ON -DHUMNO_WARNINGS_AS_ERRORS=ON

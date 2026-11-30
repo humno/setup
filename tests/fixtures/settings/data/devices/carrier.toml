@@ -1,0 +1,4 @@
+setup = "workstation"
+
+[apps]
+add = ["claude-code", "game", "store"]

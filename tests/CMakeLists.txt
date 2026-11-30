@@ -3,6 +3,7 @@ set(HUMNO_SETUP_TEST_SOURCES
     main.c
     settings_fixture.c
     support.c
+    test_carried.c
     test_cli.c
     test_config.c
     test_context.c

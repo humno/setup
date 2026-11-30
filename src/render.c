@@ -5,6 +5,7 @@
 
 #include "catalog_files.h"
 #include "file_tree.h"
+#include "links.h"
 #include "platform.h"
 #include "text.h"
 #include "toml_text.h"
@@ -16,11 +17,9 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-#ifdef _WIN32
-#include <windows.h>
-#endif
 
 static const char *const ENCRYPTED_SUFFIX = ".age";
+static const char *const TEMPLATE_SUFFIX = ".tmpl";
 static const char *const IDENTITY_MARK = "AGE-SECRET-KEY";
 
 static void append(char **text, const char *addition) {
@@ -33,15 +32,15 @@ static char *source_component(const char *name) {
     return name[0] == '.' ? text_format("dot_%s", name + 1) : text_format("literal_%s", name);
 }
 
-static char *source_file_name(const char *name, bool encrypted, bool owner_only) {
+static char *source_file_name(const char *name, bool encrypted, bool owner_only, bool template_file) {
     char *escaped = source_component(name);
     char *file_name = encrypted ? text_format("encrypted_%s%s.literal.age", owner_only ? "private_" : "", escaped)
-                                : text_format("%s.literal", escaped);
+                                : text_format("%s.literal%s", escaped, template_file ? TEMPLATE_SUFFIX : "");
     free(escaped);
     return file_name;
 }
 
-char *humno_render_source_name(const char *target, bool encrypted, bool owner_only) {
+char *humno_render_source_name(const char *target, bool encrypted, bool owner_only, bool template_file) {
     char *name = text_duplicate("");
     const char *start = target;
     const char *separator = NULL;
@@ -54,7 +53,7 @@ char *humno_render_source_name(const char *target, bool encrypted, bool owner_on
         free(component);
         start = separator + 1;
     }
-    char *file_name = source_file_name(start, encrypted, owner_only);
+    char *file_name = source_file_name(start, encrypted, owner_only, template_file);
     append(&name, file_name);
     free(file_name);
     return name;
@@ -209,7 +208,7 @@ static document_node *settings_array(document_node *files) {
     return settings;
 }
 
-static document_node *merged_files(const catalog_entry *app, const humno_overlay *overlay) {
+document_node *humno_render_app_files(const catalog_entry *app, const humno_overlay *overlay) {
     const document_node *files = document_get(app->node, "files");
     document_node *merged = files != NULL ? document_clone(files) : document_new_table(NULL, 0);
     size_t prefix_length = strlen(app->id);
@@ -236,8 +235,13 @@ static humno_setting_file *add_plan_file(humno_settings_plan *plan) {
     return file;
 }
 
+typedef struct stored_shape {
+    bool sealed;
+    bool template_file;
+} stored_shape;
+
 static void fill_file(const humno_context *context, const humno_settings_app *app, const char *path,
-                      const char *store_path, bool encrypted, humno_setting_file *file) {
+                      const char *store_path, bool encrypted, bool template_file, humno_setting_file *file) {
     file->app = text_duplicate(app->id);
     file->path = text_duplicate(path);
     file->store_path = text_duplicate(store_path);
@@ -247,9 +251,15 @@ static void fill_file(const humno_context *context, const humno_settings_app *ap
     file->live_path = text_format("%s/%s", home, file->target);
     free(home);
     file->encrypted = encrypted;
+    file->template_file = template_file;
 }
 
-static bool check_stored_shape(const char *store_path, bool sealed, bool encrypted, error_list *errors) {
+static bool check_stored_shape(const char *store_path, stored_shape shape, bool encrypted, error_list *errors) {
+    if (shape.template_file && encrypted) {
+        error_push(errors, store_path, 0, "is a template, but the setting is encrypted: a secret is not templated");
+        return false;
+    }
+    bool sealed = shape.sealed;
     if (sealed == encrypted) {
         return true;
     }
@@ -269,17 +279,20 @@ static bool is_placeholder(const char *stored) {
 
 static bool add_stored_file(const humno_context *context, humno_settings_plan *plan, size_t app_index,
                             const char *directory, const char *stored, size_t *not_settings, error_list *errors) {
-    bool sealed = text_ends_with(stored, ENCRYPTED_SUFFIX);
-    char *path = sealed ? text_without_suffix(stored, ENCRYPTED_SUFFIX) : text_duplicate(stored);
+    stored_shape shape = { text_ends_with(stored, ENCRYPTED_SUFFIX), false };
+    shape.template_file = !shape.sealed && text_ends_with(stored, TEMPLATE_SUFFIX);
+    const char *suffix = shape.sealed ? ENCRYPTED_SUFFIX : shape.template_file ? TEMPLATE_SUFFIX : NULL;
+    char *path = suffix != NULL ? text_without_suffix(stored, suffix) : text_duplicate(stored);
     char *store_path = path_join(directory, stored);
     catalog_file_match match = catalog_files_classify(plan->apps[app_index].files, path);
     bool valid = true;
     if (match.file_class != CATALOG_FILE_SETTINGS) {
         (*not_settings)++;
-    } else if (!check_stored_shape(store_path, sealed, match.encrypted, errors)) {
+    } else if (!check_stored_shape(store_path, shape, match.encrypted, errors)) {
         valid = false;
     } else if (!humno_render_is_removed(&context->overlay, plan->apps[app_index].id, path)) {
-        fill_file(context, &plan->apps[app_index], path, store_path, match.encrypted, add_plan_file(plan));
+        fill_file(context, &plan->apps[app_index], path, store_path, match.encrypted, shape.template_file,
+                  add_plan_file(plan));
     }
     catalog_files_match_free(&match);
     free(store_path);
@@ -350,7 +363,7 @@ static bool add_app(const humno_context *context, const char *id, humno_settings
     app->id = text_duplicate(id);
     app->location = location;
     app->relative_location = text_duplicate(relative_to_home(&context->config, home, location));
-    app->files = merged_files(entry, &context->overlay);
+    app->files = humno_render_app_files(entry, &context->overlay);
     free(home);
     return add_stored_files(context, plan, plan->app_count - 1, errors);
 }
@@ -464,7 +477,7 @@ static bool render_file(humno_render *render, const humno_setting_file *file, er
         return true;
     }
     bool owner_only = file->encrypted && !is_readable_by_others(file->live_path);
-    char *name = humno_render_source_name(file->target, file->encrypted, owner_only);
+    char *name = humno_render_source_name(file->target, file->encrypted, owner_only, file->template_file);
     char *path = path_join(render->source, name);
     bool written = humno_render_make_parent(path, errors) && file_copy(file->store_path, path, errors);
     free(path);
@@ -598,16 +611,6 @@ void humno_render_parse_status(const char *output, string_list *modified, string
     }
 }
 
-static bool is_link(const char *path) {
-#ifdef _WIN32
-    DWORD attributes = GetFileAttributesA(path);
-    return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0;
-#else
-    struct stat information;
-    return lstat(path, &information) == 0 && S_ISLNK(information.st_mode);
-#endif
-}
-
 static bool is_dot_entry(const char *name) {
     return strcmp(name, ".") == 0 || strcmp(name, "..") == 0;
 }
@@ -639,7 +642,7 @@ static bool walk_entry(const char *root, const char *relative, const char *name,
     char *path = path_join(root, child);
     bool valid = true;
     if (platform_is_directory(path)) {
-        valid = is_link(path) || walk_into(root, child, paths, errors);
+        valid = humno_links_is_link(path) || walk_into(root, child, paths, errors);
     } else if (platform_is_file(path)) {
         string_list_add(paths, child);
     }
@@ -672,10 +675,10 @@ static void remove_children(const char *path) {
 
 /** @implNote A linked folder is removed as a link (a junction on Windows needs rmdir), never by its contents. */
 void humno_render_remove_tree(const char *path) {
-    if (platform_is_directory(path) && !is_link(path)) {
+    if (platform_is_directory(path) && !humno_links_is_link(path)) {
         remove_children(path);
         rmdir(path);
-    } else if (remove(path) != 0 && is_link(path)) {
+    } else if (remove(path) != 0 && humno_links_is_link(path)) {
         rmdir(path);
     }
 }

@@ -1,0 +1,19 @@
+id = "claude-code"
+name = "Claude Code"
+category = "development"
+
+[install.arch]
+aur = ["claude-code"]
+
+[install.windows]
+winget = ["Anthropic.ClaudeCode"]
+
+[locations]
+windows = "%USERPROFILE%/.claude"
+linux = "~/.claude"
+
+[files]
+settings = ["settings.json", "CLAUDE.md"]
+portable = ["projects/"]
+priority = 80
+local = ["plugins/"]

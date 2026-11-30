@@ -221,6 +221,24 @@ UTEST(settings, keep_copies_a_modified_file_into_the_store) {
     close_case(&test_case);
 }
 
+UTEST(settings, keep_refuses_a_modified_template_and_drop_applies_it) {
+    settings_case test_case;
+    open_case(&test_case, "settings-keep-template");
+    char *plain = path_join(test_case.fixture.data, "settings/visual-studio-code/settings.json");
+    remove(plain);
+    free(plain);
+    settings_fixture_write(test_case.fixture.data, "settings/visual-studio-code/settings.json.tmpl", "{}\n");
+    check_case(&test_case);
+    ASSERT_FALSE(keep_thing(&test_case, "setting:visual-studio-code/settings.json"));
+    ASSERT_TRUE(error_list_mentions(&test_case.errors, "is a template, which keep cannot write back"));
+    char *stored = settings_fixture_read(test_case.fixture.data, "settings/visual-studio-code/settings.json.tmpl");
+    ASSERT_STREQ("{}\n", stored);
+    free(stored);
+    ASSERT_TRUE(drop_thing(&test_case, "setting:visual-studio-code/settings.json"));
+    ASSERT_TRUE(ran_containing(&test_case.runner, "chezmoi apply --force", "settings.json"));
+    close_case(&test_case);
+}
+
 UTEST(settings, keep_copies_every_new_file_of_a_folder_and_nothing_local) {
     settings_case test_case;
     open_case(&test_case, "settings-keep-new");

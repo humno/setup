@@ -20,6 +20,7 @@ typedef struct setting_difference {
     /** Where the stored copy is or goes, `.age` included for an encrypted setting. */
     char *store_path;
     bool encrypted;
+    bool template_file;
 } setting_difference;
 
 typedef struct settings_survey {
@@ -51,6 +52,7 @@ static void add_stored_difference(settings_survey *survey, humno_state state, co
     difference->live_path = text_duplicate(file->live_path);
     difference->store_path = text_duplicate(file->store_path);
     difference->encrypted = file->encrypted;
+    difference->template_file = file->template_file;
 }
 
 static void add_status_differences(settings_survey *survey, const string_list *targets, humno_state state) {
@@ -252,8 +254,17 @@ static bool store_copy(humno_context *context, settings_survey *survey, const se
     return stored;
 }
 
+static bool refuse_template(const setting_difference *difference, error_list *errors) {
+    error_push(errors, difference->store_path, 0,
+               "is a template, which keep cannot write back: edit it there, and drop writes it onto this machine");
+    return false;
+}
+
 static bool keep_difference(humno_context *context, settings_survey *survey, const setting_difference *difference,
                             error_list *errors) {
+    if (difference->template_file && difference->state == HUMNO_STATE_MODIFIED) {
+        return refuse_template(difference, errors);
+    }
     if (difference->state != HUMNO_STATE_ABSENT) {
         return store_copy(context, survey, difference, errors);
     }

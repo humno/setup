@@ -1,0 +1,14 @@
+id = "store"
+name = "Store"
+category = "utilities"
+
+[install.arch]
+packages = ["store"]
+
+[locations]
+linux = "~/.local/share/store"
+
+[files]
+portable = ["library/"]
+priority = 60
+backup = ["db/"]

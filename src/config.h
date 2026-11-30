@@ -18,6 +18,8 @@ typedef struct humno_config {
     char *state_directory;
     char *home_directory;
     char *chezmoi;
+    /** The layered sync's layout (`drive-sync.toml`), or NULL: then nothing is carried. */
+    char *layout_path;
     /** Where /etc and the package cache are looked for; "/" except in tests. */
     char *system_root;
     humno_os os;
@@ -27,7 +29,7 @@ humno_os humno_config_current_os(void);
 
 /**
  * Fills the state and home folders, reads <state>/setup.toml when it exists and lets HUMNO_DEVICE, HUMNO_DATA,
- * HUMNO_CATALOG and HUMNO_CHEZMOI override it. False when the device, data or catalog is still unknown.
+ * HUMNO_CATALOG, HUMNO_CHEZMOI and HUMNO_LAYOUT override it. False when the device, data or catalog is still unknown.
  */
 bool humno_config_load(humno_config *config, error_list *errors);
 bool humno_config_save(const humno_config *config, error_list *errors);

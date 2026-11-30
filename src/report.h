@@ -15,7 +15,10 @@ typedef enum humno_state {
     HUMNO_STATE_ENABLED,
     HUMNO_STATE_MODIFIED,
     HUMNO_STATE_ABSENT,
-    HUMNO_STATE_NEW
+    HUMNO_STATE_NEW,
+    HUMNO_STATE_UNDECLARED,
+    HUMNO_STATE_UNLINKED,
+    HUMNO_STATE_UNSHARED
 } humno_state;
 
 /** One difference between the machine and its overlay; `thing` is what keep and drop take. */

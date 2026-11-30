@@ -34,4 +34,20 @@ bool humno_settings_drop(humno_context *context, const humno_item *item, error_l
 /** Writes every stored setting this device takes onto the machine. */
 bool humno_settings_apply(humno_context *context, error_list *errors);
 
+/** portable: and backup: (the carried classes, as synced folders of the layered sync's layout). */
+bool humno_carried_check(humno_context *context, humno_report *report, error_list *errors);
+bool humno_carried_keep(humno_context *context, const humno_item *item, error_list *errors);
+bool humno_carried_drop(humno_context *context, const humno_item *item, error_list *errors);
+
+/** Links every carried path whose machine side is absent; one that holds files waits for keep or drop. */
+bool humno_carried_apply(humno_context *context, error_list *errors);
+
+/** session: (Claude Code's projects under their shared names, once projects/ is carried). */
+bool humno_sessions_check(humno_context *context, humno_report *report, error_list *errors);
+bool humno_sessions_keep(humno_context *context, const humno_item *item, error_list *errors);
+bool humno_sessions_drop(humno_context *context, const humno_item *item, error_list *errors);
+
+/** Links this device's key of every shared project that has none. */
+bool humno_sessions_apply(humno_context *context, error_list *errors);
+
 #endif

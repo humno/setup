@@ -4,8 +4,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const char *const STATE_WORDS[] = { "extra", "missing", "changed", "unowned",
-                                           "enabled", "modified", "absent", "new" };
+static const char *const STATE_WORDS[] = { "extra",  "missing", "changed",    "unowned",  "enabled",
+                                           "modified", "absent", "new",  "undeclared", "unlinked", "unshared" };
 
 const char *humno_state_word(humno_state state) {
     return STATE_WORDS[state];

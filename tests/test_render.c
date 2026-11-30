@@ -79,7 +79,7 @@ static bool notes_mention(const string_list *notes, const char *fragment) {
 }
 
 static void expect_name(int *utest_result, const char *target, bool encrypted, const char *expected) {
-    char *name = humno_render_source_name(target, encrypted, encrypted);
+    char *name = humno_render_source_name(target, encrypted, encrypted, false);
     if (strcmp(name, expected) != 0) {
         UTEST_PRINTF("%s: expected %s, got %s\n", target, expected, name);
         *utest_result = UTEST_TEST_FAILURE;
@@ -103,7 +103,7 @@ UTEST(render, an_encrypted_name_is_private_and_age) {
 }
 
 UTEST(render, an_encrypted_name_not_owner_only_keeps_the_file_s_mode) {
-    char *name = humno_render_source_name(".netrc", true, false);
+    char *name = humno_render_source_name(".netrc", true, false, false);
     ASSERT_STREQ("encrypted_dot_netrc.literal.age", name);
     free(name);
 }
@@ -470,4 +470,39 @@ UTEST(render, the_walk_lists_dot_files_and_does_not_follow_a_linked_folder) {
     string_list_free(&paths);
     error_list_free(&errors);
     free(root);
+}
+
+UTEST(render, a_template_keeps_the_literal_name_and_adds_tmpl) {
+    char *name = humno_render_source_name(".claude/settings.json", false, false, true);
+    ASSERT_STREQ("dot_claude/literal_settings.json.literal.tmpl", name);
+    free(name);
+}
+
+UTEST(render, a_stored_tmpl_is_a_template_of_the_path_without_it) {
+    render_case test_case;
+    open_case(&test_case, "render-template", "pc", HUMNO_OS_LINUX);
+    settings_fixture_write(test_case.fixture.data, "settings/visual-studio-code/keybindings.json.tmpl",
+                           "{{ if eq .chezmoi.os \"windows\" }}[1]{{ else }}[]{{ end }}\n");
+    plan_case(&test_case);
+    ASSERT_TRUE(test_case.planned);
+    const humno_setting_file *file = planned_file(&test_case.plan, "visual-studio-code", "keybindings.json");
+    ASSERT_TRUE(file != NULL);
+    EXPECT_TRUE(file->template_file);
+    EXPECT_TRUE(text_ends_with(file->store_path, "keybindings.json.tmpl"));
+    humno_render render;
+    ASSERT_TRUE(humno_render_create(&test_case.context.config, &test_case.plan, &render, &test_case.errors));
+    EXPECT_TRUE(settings_fixture_exists(render.source,
+                                        "dot_config/literal_Code/literal_User/literal_keybindings.json.literal.tmpl"));
+    humno_render_destroy(&render);
+    close_case(&test_case);
+}
+
+UTEST(render, a_template_for_an_encrypted_path_is_an_error) {
+    render_case test_case;
+    open_case(&test_case, "render-template-secret", "pc", HUMNO_OS_LINUX);
+    settings_fixture_write(test_case.fixture.data, "settings/git/credentials.tmpl", "secret\n");
+    plan_case(&test_case);
+    ASSERT_FALSE(test_case.planned);
+    ASSERT_TRUE(error_list_mentions(&test_case.errors, "a secret is not templated"));
+    close_case(&test_case);
 }

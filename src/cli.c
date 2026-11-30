@@ -24,23 +24,27 @@ static const char *const PACKAGE_PREFIXES[] = { "app:", "package:", "flatpak:", 
 static const char *const SERVICE_PREFIXES[] = { "service:", "user-service:", NULL };
 static const char *const FILE_PREFIXES[] = { "file:", NULL };
 static const char *const SETTING_PREFIXES[] = { "setting:", NULL };
+static const char *const CARRIED_PREFIXES[] = { "portable:", "backup:", NULL };
+static const char *const SESSION_PREFIXES[] = { "session:", NULL };
 
 static const check_part PARTS[] = {
     { PACKAGE_PREFIXES, humno_packages_check, humno_packages_keep, humno_packages_drop },
     { SERVICE_PREFIXES, humno_services_check, humno_services_keep, humno_services_drop },
     { FILE_PREFIXES, humno_system_files_check, humno_system_files_keep, humno_system_files_drop },
     { SETTING_PREFIXES, humno_settings_check, humno_settings_keep, humno_settings_drop },
+    { CARRIED_PREFIXES, humno_carried_check, humno_carried_keep, humno_carried_drop },
+    { SESSION_PREFIXES, humno_sessions_check, humno_sessions_keep, humno_sessions_drop },
 };
 
 const char *humno_cli_usage(void) {
     return "usage: humno-setup <command>\n"
            "\n"
-           "    init --device NAME --data DIR --catalog DIR [--chezmoi PATH]\n"
+           "    init --device NAME --data DIR --catalog DIR [--chezmoi PATH] [--layout FILE]\n"
            "                      remember this device, create its age key, write its recipient into its overlay\n"
            "    status            what differs between this machine and its overlay\n"
            "    keep <thing>      write the machine's state into the overlay or the settings store\n"
            "    drop <thing>      put the machine back to what the overlay and the store say\n"
-           "    apply             write every stored setting onto this machine\n"
+           "    apply             write every stored setting onto this machine and link every carried path\n"
            "    rekey             encrypt every stored secret to every device's recipient\n";
 }
 
@@ -120,7 +124,7 @@ static int command_item(humno_context *context, const char *thing, bool keep, FI
 static int command_init(const char *const *words, size_t count, FILE *output, FILE *error_output,
                         command_runner *runner) {
     named_option options[] = { { "--device", NULL }, { "--data", NULL }, { "--catalog", NULL },
-                               { "--chezmoi", NULL } };
+                               { "--chezmoi", NULL }, { "--layout", NULL } };
     const char *problem = NULL;
     if (!options_read(words, count, options, COUNT_OF(options), &problem)) {
         fprintf(error_output, "init: '%s' is not an option with a value\n%s", problem, humno_cli_usage());
@@ -132,7 +136,8 @@ static int command_init(const char *const *words, size_t count, FILE *output, FI
     humno_config_load(&config, &errors);
     error_list_free(&errors);
     error_list_init(&errors);
-    char **fields[] = { &config.device, &config.data_directory, &config.catalog_directory, &config.chezmoi };
+    char **fields[] = { &config.device, &config.data_directory, &config.catalog_directory, &config.chezmoi,
+                        &config.layout_path };
     for (size_t index = 0; index < COUNT_OF(options); index++) {
         if (options[index].value != NULL) {
             free(*fields[index]);
@@ -159,7 +164,9 @@ static int run_in_context(const char *command, const char *thing, FILE *output, 
     } else if (strcmp(command, "keep") == 0 || strcmp(command, "drop") == 0) {
         exit_code = command_item(&context, thing, strcmp(command, "keep") == 0, output, &errors);
     } else if (strcmp(command, "apply") == 0) {
-        exit_code = humno_settings_apply(&context, &errors) ? HUMNO_EXIT_OK : HUMNO_EXIT_INVALID;
+        bool applied = humno_settings_apply(&context, &errors) && humno_carried_apply(&context, &errors) &&
+                       humno_sessions_apply(&context, &errors);
+        exit_code = applied ? HUMNO_EXIT_OK : HUMNO_EXIT_INVALID;
     } else {
         exit_code = humno_key_rekey(&context, &errors) ? HUMNO_EXIT_OK : HUMNO_EXIT_INVALID;
     }

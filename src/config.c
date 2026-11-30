@@ -18,16 +18,18 @@ typedef struct config_field {
     const char *key;
     const char *environment;
     size_t offset;
+    bool required;
 } config_field;
 
 static const config_field FIELDS[] = {
-    { "device", "HUMNO_DEVICE", offsetof(humno_config, device) },
-    { "data", "HUMNO_DATA", offsetof(humno_config, data_directory) },
-    { "catalog", "HUMNO_CATALOG", offsetof(humno_config, catalog_directory) },
-    { "chezmoi", "HUMNO_CHEZMOI", offsetof(humno_config, chezmoi) },
+    { "device", "HUMNO_DEVICE", offsetof(humno_config, device), true },
+    { "data", "HUMNO_DATA", offsetof(humno_config, data_directory), true },
+    { "catalog", "HUMNO_CATALOG", offsetof(humno_config, catalog_directory), true },
+    { "chezmoi", "HUMNO_CHEZMOI", offsetof(humno_config, chezmoi), true },
+    { "layout", "HUMNO_LAYOUT", offsetof(humno_config, layout_path), false },
 };
 
-static const char *const SETUP_KEYS[] = { "device", "data", "catalog", "chezmoi" };
+static const char *const SETUP_KEYS[] = { "device", "data", "catalog", "chezmoi", "layout" };
 
 humno_os humno_config_current_os(void) {
 #if defined(_WIN32)
@@ -124,7 +126,7 @@ static void apply_environment(humno_config *config) {
 }
 
 static bool require_field(const humno_config *config, const config_field *field, error_list *errors) {
-    if (*field_at_const(config, field) != NULL) {
+    if (!field->required || *field_at_const(config, field) != NULL) {
         return true;
     }
     error_push(errors, NULL, 0, "no %s is known: run humno-setup init --%s, or set %s", field->key, field->key,
@@ -212,6 +214,7 @@ void humno_config_free(humno_config *config) {
     free(config->state_directory);
     free(config->home_directory);
     free(config->chezmoi);
+    free(config->layout_path);
     free(config->system_root);
     memset(config, 0, sizeof *config);
 }

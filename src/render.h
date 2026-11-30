@@ -11,13 +11,15 @@
 /** One stored file this device takes: where it is in the store and where it belongs on the machine. */
 typedef struct humno_setting_file {
     char *app;
-    /** The path inside the app's location without `.age`: the `<path>` of `setting:<app>/<path>`. */
+    /** The path inside the app's location without `.age` or `.tmpl`: the `<path>` of `setting:<app>/<path>`. */
     char *path;
     char *store_path;
     /** Relative to the home folder with forward slashes: what chezmoi calls the target. */
     char *target;
     char *live_path;
     bool encrypted;
+    /** Stored as `<path>.tmpl`: a chezmoi template, so one file can differ per OS. */
+    bool template_file;
 } humno_setting_file;
 
 /** An app this device takes that has a location on this OS. */
@@ -56,10 +58,11 @@ typedef struct humno_render {
 
 /**
  * The chezmoi source path of a target path relative to the home folder. Each component that starts with `.` becomes
- * `dot_` and the rest, any other `literal_` and the name; a file gets `.literal`, and an encrypted one is
- * `encrypted_<name>.literal.age`, `encrypted_private_<name>.literal.age` when it is to be written owner-only.
+ * `dot_` and the rest, any other `literal_` and the name; a file gets `.literal`, a template `.literal.tmpl`, and an
+ * encrypted one is `encrypted_<name>.literal.age`, `encrypted_private_<name>.literal.age` when it is to be written
+ * owner-only.
  */
-char *humno_render_source_name(const char *target, bool encrypted, bool owner_only);
+char *humno_render_source_name(const char *target, bool encrypted, bool owner_only, bool template_file);
 
 /**
  * The app's location on this OS, absolute with forward slashes, or NULL. NULL with *problem set (owned) when the
@@ -70,13 +73,16 @@ char *humno_render_source_name(const char *target, bool encrypted, bool owner_on
 char *humno_render_location(const humno_config *config, const humno_expected *expected, const catalog_entry *app,
                             char **problem);
 
+/** The app's files table with the overlay's settings.add patterns of the app added to its settings, owned. */
+document_node *humno_render_app_files(const catalog_entry *app, const humno_overlay *overlay);
+
 /** Whether settings.remove names `<app>/<path>` exactly or a folder above it (an entry ending in `/`). */
 bool humno_render_is_removed(const humno_overlay *overlay, const char *app, const char *path);
 
 /**
  * Every app this device takes (the expected apps and those settings.add names) with a location on this OS, and every
- * stored file of theirs the overlay does not remove. A plain file stored for an encrypted path, or ciphertext for a
- * plain one, is an error naming it.
+ * stored file of theirs the overlay does not remove. A plain file stored for an encrypted path, ciphertext for a
+ * plain one, or a template for an encrypted one, is an error naming it.
  */
 bool humno_render_plan(const humno_context *context, humno_settings_plan *plan, error_list *errors);
 void humno_render_plan_free(humno_settings_plan *plan);
@@ -88,9 +94,6 @@ char *humno_render_chezmoi_config(const char *identity_path, const string_list *
 /**
  * Renders the plan (NULL renders nothing) with the configuration beside it. Without this device's age key the
  * encrypted files are left out and counted.
- *
- * @implNote Content templates (per-OS text inside one file) are the seam left for later: this is the one function
- * that would mark a stored file as a template.
  */
 bool humno_render_create(const humno_config *config, const humno_settings_plan *plan, humno_render *render,
                          error_list *errors);
