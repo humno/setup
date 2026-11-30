@@ -22,7 +22,7 @@ trap 'rm -rf "$work"' EXIT
 unset HUMNO_DEVICE HUMNO_DATA HUMNO_CATALOG HUMNO_CHEZMOI XDG_STATE_HOME
 
 fail() {
-    echo "settings.sh: $*" >&2
+    printf 'settings.sh: %s\n' "$*" >&2
     echo "--- output so far:" >&2
     cat "$log" >&2
     exit 1
@@ -44,18 +44,29 @@ case $humno_setup in
 esac
 git_folder=.config/git
 
-home_of() { echo "$work/$1/home"; }
+# wine sets USERPROFILE and APPDATA from its prefix whatever the caller exports, so each device is a prefix of its own.
+home_of() {
+    if [ "$runner" = wine ]; then
+        echo "$work/$1/wine/drive_c/users/$(id -un)"
+    else
+        echo "$work/$1/home"
+    fi
+}
 
 on_device() {
     device=$1
     shift
     home=$(home_of "$device")
-    echo "\$ [$device] humno-setup $*" >>"$log"
+    printf '$ [%s] humno-setup %s\n' "$device" "$*" >>"$log"
     (
-        export HOME="$(native "$home")"
-        export USERPROFILE="$(native "$home")"
-        export APPDATA="$(native "$home/AppData/Roaming")"
-        export LOCALAPPDATA="$(native "$home/AppData/Local")"
+        if [ "$runner" = wine ]; then
+            export WINEPREFIX="$work/$device/wine"
+        else
+            export HOME="$(native "$home")"
+            export USERPROFILE="$(native "$home")"
+            export APPDATA="$(native "$home/AppData/Roaming")"
+            export LOCALAPPDATA="$(native "$home/AppData/Local")"
+        fi
         export HUMNO_STATE="$(native "$work/$device/state")"
         $runner "$humno_setup" "$@"
     ) >"$work/last.log" 2>&1 || {
@@ -83,6 +94,10 @@ mkdir -p "$work/catalog" "$work/data/devices"
 cp -R "$fixture/catalog/." "$work/catalog/"
 cp -R "$fixture/data/setups" "$work/data/"
 for device in one two; do
+    mkdir -p "$work/$device"
+    if [ "$runner" = wine ]; then
+        WINEPREFIX="$work/$device/wine" wineboot --init >/dev/null 2>&1
+    fi
     mkdir -p "$(home_of $device)/AppData/Roaming" "$(home_of $device)/AppData/Local" "$work/$device/state"
     printf 'setup = "workstation"\n' >"$work/data/devices/$device.toml"
 done
