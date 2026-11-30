@@ -1,0 +1,12 @@
+id = "spotify"
+name = "Spotify"
+category = "media"
+
+[install.arch]
+flatpak = ["com.spotify.Client"]
+
+[locations]
+flatpak = "~/.var/app/com.spotify.Client/config/spotify"
+
+[files]
+settings = ["prefs"]

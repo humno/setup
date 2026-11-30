@@ -1,0 +1,12 @@
+id = "cache-tool"
+name = "Cache Tool"
+category = "utilities"
+
+[install.windows]
+winget = ["Example.CacheTool"]
+
+[locations]
+windows = "%LOCALAPPDATA%/CacheTool"
+
+[files]
+settings = ["prefs.ini"]
