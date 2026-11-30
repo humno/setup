@@ -1,0 +1,6 @@
+id = "obsidian"
+name = "Obsidian"
+category = "productivity"
+
+[install.arch]
+flatpak = ["md.obsidian.Obsidian"]

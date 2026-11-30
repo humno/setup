@@ -1,0 +1,15 @@
+setup = "workstation"
+age_recipient = "age1laptop"
+
+[apps]
+add = ["steam", "obsidian"]
+remove = ["firefox"]
+
+[packages]
+pacman = ["neovim"]
+flatpak = ["com.example.Extra"]
+winget = ["Mozilla.Thunderbird"]
+
+[services]
+system = ["sshd.service"]
+user = ["syncthing.service"]

@@ -1,0 +1,7 @@
+id = "docker"
+name = "Docker"
+category = "development"
+services = ["docker.service"]
+
+[install.arch]
+packages = ["docker"]

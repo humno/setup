@@ -1,0 +1,6 @@
+id = "spotify"
+name = "Spotify"
+category = "media"
+
+[install.arch]
+aur = ["spotify"]

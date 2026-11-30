@@ -1,0 +1,10 @@
+distro = "arch"
+apps = ["git", "firefox", "docker"]
+aur_helper = "paru"
+extra_aur = ["paru-bin"]
+flatpaks = ["org.example.Tool"]
+extra_services = ["fstrim.timer"]
+user_services = ["pipewire.service"]
+
+[extra_packages]
+arch = ["htop"]

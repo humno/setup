@@ -1,0 +1,9 @@
+id = "git"
+name = "Git"
+category = "development"
+
+[install.arch]
+packages = ["git", "base-devel"]
+
+[install.windows]
+winget = ["Git.Git"]

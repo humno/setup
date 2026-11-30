@@ -1,0 +1,5 @@
+[apps]
+add = ["steam", "docker"]
+
+[packages]
+winget = ["Mozilla.Thunderbird"]

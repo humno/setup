@@ -1,0 +1,9 @@
+id = "firefox"
+name = "Firefox"
+category = "browsers"
+
+[install.arch]
+packages = ["firefox"]
+
+[install.windows]
+winget = ["Mozilla.Firefox"]

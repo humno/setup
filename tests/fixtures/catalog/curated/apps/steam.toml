@@ -1,0 +1,9 @@
+id = "steam"
+name = "Steam"
+category = "media"
+
+[install.arch]
+packages = ["steam"]
+
+[install.windows]
+winget = ["Valve.Steam"]
