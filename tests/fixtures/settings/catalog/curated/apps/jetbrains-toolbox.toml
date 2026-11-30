@@ -1,0 +1,17 @@
+id = "jetbrains-toolbox"
+name = "JetBrains Toolbox"
+category = "development"
+
+[install.arch]
+aur = ["jetbrains-toolbox"]
+
+[install.windows]
+winget = ["JetBrains.Toolbox"]
+
+[locations]
+windows = "%APPDATA%/JetBrains"
+linux = "~/.config/JetBrains"
+
+[files]
+settings = ["*/"]
+local = ["*/plugins/"]
