@@ -16,23 +16,31 @@ static const char *const PACKAGE_CACHE = "/var/cache/pacman/pkg";
 /** @implNote Only /etc is compared: elsewhere pacman -Qkk mostly reports what NoExtract or a container left out. */
 static const char *const ETC_FOLDER = "/etc/";
 
-/** Paths below /etc the system writes itself: whole files, or every path that starts with a folder ending in '/'. */
+/**
+ * Paths below /etc the system writes itself: whole files, or every path that starts with a folder ending in '/'.
+ * Neither changed nor unowned: the account databases change with every user, mtab and resolv.conf with every boot.
+ */
 static const char *const GENERATED_PATHS[] = {
     "/etc/.pwd.lock",
     "/etc/.updated",
     "/etc/adjtime",
     "/etc/ca-certificates/extracted/",
+    "/etc/group",
     "/etc/group-",
+    "/etc/gshadow",
     "/etc/gshadow-",
     "/etc/hostname",
     "/etc/ld.so.cache",
     "/etc/locale.conf",
     "/etc/localtime",
     "/etc/machine-id",
+    "/etc/mtab",
     "/etc/os-release",
     "/etc/pacman.d/gnupg/",
+    "/etc/passwd",
     "/etc/passwd-",
     "/etc/resolv.conf",
+    "/etc/shadow",
     "/etc/shadow-",
     "/etc/ssh/ssh_host_",
     "/etc/ssl/certs/",
@@ -128,10 +136,13 @@ static bool only_time_differs(const changed_file *file) {
     return file->reasons.count == 1 && strcmp(file->reasons.items[0], TIME_ONLY_REASON) == 0;
 }
 
+static bool is_generated(const char *path);
+
 static void report_changed(humno_context *context, humno_report *report, const changed_files *files) {
     for (size_t index = 0; index < files->count; index++) {
         const changed_file *file = &files->items[index];
-        if (only_time_differs(file) || string_list_contains(&context->overlay.files_keep, file->path)) {
+        if (only_time_differs(file) || is_generated(file->path) ||
+            string_list_contains(&context->overlay.files_keep, file->path)) {
             continue;
         }
         char *thing = text_format("%s%s", FILE_PREFIX, file->path);

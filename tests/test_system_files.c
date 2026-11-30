@@ -27,8 +27,10 @@ UTEST(system_files, reports_package_files_that_differ_in_more_than_their_time) {
     ASSERT_STREQ("pacman: Modification time mismatch, Size mismatch, SHA256 checksum mismatch",
                  machine_fixture_detail_of(&fixture, "file:/etc/pacman.conf"));
     ASSERT_STREQ("changed", machine_fixture_state_of(&fixture, "file:/etc/pacman.d/mirrorlist"));
-    ASSERT_STREQ("changed", machine_fixture_state_of(&fixture, "file:/etc/mtab"));
     ASSERT_STREQ("changed", machine_fixture_state_of(&fixture, "file:/etc/systemd/system.conf"));
+    ASSERT_STREQ("(none)", machine_fixture_state_of(&fixture, "file:/etc/mtab"));
+    ASSERT_STREQ("(none)", machine_fixture_state_of(&fixture, "file:/etc/passwd"));
+    ASSERT_STREQ("(none)", machine_fixture_state_of(&fixture, "file:/etc/resolv.conf"));
     ASSERT_STREQ("(none)", machine_fixture_state_of(&fixture, "file:/etc/hosts"));
     ASSERT_STREQ("(none)", machine_fixture_state_of(&fixture, "file:/usr/share/man"));
     ASSERT_STREQ("(none)", machine_fixture_state_of(&fixture, "file:/usr/lib/dbus-daemon-launch-helper"));
@@ -128,7 +130,7 @@ UTEST(system_files, reports_etc_files_no_package_owns_and_the_system_did_not_gen
     for (size_t index = 0; index < COUNT_OF(quiet); index++) {
         ASSERT_STREQ("(none)", machine_fixture_state_of(&fixture, quiet[index]));
     }
-    ASSERT_EQ((size_t)7, fixture.report.count);
+    ASSERT_EQ((size_t)6, fixture.report.count);
     machine_fixture_close(&fixture);
 }
 

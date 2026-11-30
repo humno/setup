@@ -36,6 +36,8 @@ mkdir -p "$catalog/curated/apps" "$catalog/curated/distros" "$catalog/curated/wi
 printf '%s\n' 'id = "git"' 'name = "Git"' 'category = "development"' '' '[install.arch]' 'packages = ["git"]' \
     >"$catalog/curated/apps/git.toml"
 printf '%s\n' 'id = "arch"' 'name = "Arch Linux"' 'package_manager = "pacman"' >"$catalog/curated/distros/arch.toml"
+printf '%s\n' 'id = "grub"' 'name = "GRUB"' 'mkconfig_command = "grub-mkconfig -o /boot/grub/grub.cfg"' \
+    >"$catalog/curated/bootloaders/grub.toml"
 printf '%s\n' 'distro = "arch"' 'apps = ["git"]' >"$data/setups/integration.toml"
 printf '%s\n' 'setup = "integration"' >"$overlay"
 export HUMNO_STATE="$work/state" HUMNO_DATA="$data" HUMNO_CATALOG="$catalog" HUMNO_DEVICE=container
@@ -78,6 +80,7 @@ grep -q 'humno-setup integration' /etc/makepkg.conf && fail "drop file:/etc/make
 echo "ok: drop file:/etc/makepkg.conf"
 
 rm -f /var/cache/pacman/pkg/filesystem-*
+status
 shows changed file:/etc/shells || fail "the container's /etc/shells is not changed"
 "$binary" drop file:/etc/shells >"$work/action.txt" 2>&1 && fail "drop restored a file whose package is not cached"
 grep -q "is not in the package cache" "$work/action.txt" || fail "the refusal does not say the package is not cached"
