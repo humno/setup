@@ -1,0 +1,13 @@
+base
+linux
+git
+gcc
+make
+docker
+steam
+neovim
+htop
+paru-bin
+tree
+spotify
+firefox

@@ -1,0 +1,3 @@
+org.example.Tool
+com.example.Extra
+org.gimp.GIMP
