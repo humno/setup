@@ -33,15 +33,15 @@ static char *source_component(const char *name) {
     return name[0] == '.' ? text_format("dot_%s", name + 1) : text_format("literal_%s", name);
 }
 
-static char *source_file_name(const char *name, bool encrypted) {
+static char *source_file_name(const char *name, bool encrypted, bool owner_only) {
     char *escaped = source_component(name);
-    char *file_name = encrypted ? text_format("encrypted_private_%s.literal.age", escaped)
+    char *file_name = encrypted ? text_format("encrypted_%s%s.literal.age", owner_only ? "private_" : "", escaped)
                                 : text_format("%s.literal", escaped);
     free(escaped);
     return file_name;
 }
 
-char *humno_render_source_name(const char *target, bool encrypted) {
+char *humno_render_source_name(const char *target, bool encrypted, bool owner_only) {
     char *name = text_duplicate("");
     const char *start = target;
     const char *separator = NULL;
@@ -54,7 +54,7 @@ char *humno_render_source_name(const char *target, bool encrypted) {
         free(component);
         start = separator + 1;
     }
-    char *file_name = source_file_name(start, encrypted);
+    char *file_name = source_file_name(start, encrypted, owner_only);
     append(&name, file_name);
     free(file_name);
     return name;
@@ -449,12 +449,22 @@ static bool write_config(const humno_config *config, humno_render *render, error
     return valid;
 }
 
+/**
+ * @implNote chezmoi compares a private_ file's mode too, so a secret already on the machine readable by others would
+ * stay modified after every keep; such a file keeps its mode, and only a secret chezmoi creates is written owner-only.
+ */
+static bool is_readable_by_others(const char *path) {
+    struct stat information;
+    return stat(path, &information) == 0 && (information.st_mode & 077) != 0;
+}
+
 static bool render_file(humno_render *render, const humno_setting_file *file, error_list *errors) {
     if (file->encrypted && !render->has_identity) {
         render->encrypted_left_out++;
         return true;
     }
-    char *name = humno_render_source_name(file->target, file->encrypted);
+    bool owner_only = file->encrypted && !is_readable_by_others(file->live_path);
+    char *name = humno_render_source_name(file->target, file->encrypted, owner_only);
     char *path = path_join(render->source, name);
     bool written = humno_render_make_parent(path, errors) && file_copy(file->store_path, path, errors);
     free(path);

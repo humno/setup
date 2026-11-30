@@ -120,6 +120,9 @@ on_device two apply
 expect_line 'applied 2 settings'
 expect_same "$code_folder/settings.json"
 expect_same "$git_folder/credentials"
+if [ -z "$runner" ] && [ "$(uname -s)" = Linux ]; then
+    [ "$(stat -c %a "$(home_of two)/$git_folder/credentials")" = 600 ] || fail "the applied secret is not owner-only"
+fi
 on_device two status
 expect_no_setting
 

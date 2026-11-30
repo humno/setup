@@ -57,9 +57,9 @@ typedef struct humno_render {
 /**
  * The chezmoi source path of a target path relative to the home folder. Each component that starts with `.` becomes
  * `dot_` and the rest, any other `literal_` and the name; a file gets `.literal`, and an encrypted one is
- * `encrypted_private_<name>.literal.age`.
+ * `encrypted_<name>.literal.age`, `encrypted_private_<name>.literal.age` when it is to be written owner-only.
  */
-char *humno_render_source_name(const char *target, bool encrypted);
+char *humno_render_source_name(const char *target, bool encrypted, bool owner_only);
 
 /**
  * The app's location on this OS, absolute with forward slashes, or NULL. NULL with *problem set (owned) when the

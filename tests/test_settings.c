@@ -230,7 +230,9 @@ UTEST(settings, keep_copies_every_new_file_of_a_folder_and_nothing_local) {
     ASSERT_TRUE(settings_fixture_exists(data, "settings/jetbrains-toolbox/IntelliJIdea2025.2/options/other.xml"));
     ASSERT_TRUE(settings_fixture_exists(data, "settings/jetbrains-toolbox/IntelliJIdea2025.2/keymaps/k.xml"));
     ASSERT_FALSE(settings_fixture_exists(data, "settings/jetbrains-toolbox/IntelliJIdea2025.2/plugins/p.jar"));
-    ASSERT_FALSE(settings_fixture_exists(data, "settings/jetbrains-toolbox/IntelliJIdea2025.2/options/removed.xml"));
+    char *removed = settings_fixture_read(data, "settings/jetbrains-toolbox/IntelliJIdea2025.2/options/removed.xml");
+    ASSERT_STREQ("<application/>\n", removed);
+    free(removed);
     close_case(&test_case);
 }
 

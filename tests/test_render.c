@@ -78,7 +78,7 @@ static bool notes_mention(const string_list *notes, const char *fragment) {
 }
 
 static void expect_name(int *utest_result, const char *target, bool encrypted, const char *expected) {
-    char *name = humno_render_source_name(target, encrypted);
+    char *name = humno_render_source_name(target, encrypted, encrypted);
     if (strcmp(name, expected) != 0) {
         UTEST_PRINTF("%s: expected %s, got %s\n", target, expected, name);
         *utest_result = UTEST_TEST_FAILURE;
@@ -99,6 +99,12 @@ UTEST(render, an_encrypted_name_is_private_and_age) {
     expect_name(utest_result, ".config/git/credentials", true,
                 "dot_config/literal_git/encrypted_private_literal_credentials.literal.age");
     expect_name(utest_result, ".netrc", true, "encrypted_private_dot_netrc.literal.age");
+}
+
+UTEST(render, an_encrypted_name_not_owner_only_keeps_the_file_s_mode) {
+    char *name = humno_render_source_name(".netrc", true, false);
+    ASSERT_STREQ("encrypted_dot_netrc.literal.age", name);
+    free(name);
 }
 
 UTEST(render, linux_takes_the_linux_location_under_home) {
