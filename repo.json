@@ -1,7 +1,12 @@
 {
-  "format": 2,
+  "format": 4,
   "name": "setup",
   "importName": "setup",
-  "homes": [{ "provider": "github", "account": "humno" }],
+  "homes": [
+    {
+      "provider": "github",
+      "account": "humno"
+    }
+  ],
   "description": "Keeps one setup across a person's devices: status, keep and drop against a catalog and a data repo"
 }
