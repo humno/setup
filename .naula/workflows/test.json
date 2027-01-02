@@ -1,0 +1,92 @@
+{
+  "jobs": {
+    "change": {
+      "on": {
+        "push": [
+          "any"
+        ],
+        "pull": true,
+        "manual": true
+      },
+      "does": "check"
+    },
+    "test": {
+      "on": {
+        "push": [
+          "any"
+        ],
+        "pull": true,
+        "manual": true
+      },
+      "needs": [
+        "change"
+      ],
+      "systems": [
+        "linux-x64"
+      ],
+      "minutes": 60,
+      "run": [
+        [
+          "git",
+          "submodule",
+          "update",
+          "--init",
+          "--recursive"
+        ],
+        [
+          "docker",
+          "build",
+          "--file",
+          "ci/Dockerfile",
+          "--tag",
+          "build-image",
+          "ci"
+        ],
+        [
+          "sh",
+          "-c",
+          "exec docker run --rm --volume \"$PWD:/work\" --workdir /work build-image sh ci/build-and-test.sh"
+        ]
+      ]
+    },
+    "arch": {
+      "on": {
+        "push": [
+          "any"
+        ],
+        "pull": true,
+        "manual": true
+      },
+      "needs": [
+        "change"
+      ],
+      "systems": [
+        "linux-x64"
+      ],
+      "minutes": 60,
+      "run": [
+        [
+          "git",
+          "submodule",
+          "update",
+          "--init",
+          "--recursive"
+        ],
+        [
+          "docker",
+          "build",
+          "--file",
+          "ci/arch.Dockerfile",
+          "--tag",
+          "build-image",
+          "ci"
+        ],
+        [
+          "sh",
+          "-c",
+          "exec docker run --rm --volume \"$PWD:/work\" --workdir /work build-image sh ci/test-arch.sh"
+        ]
+      ]
+    }
+  }
+}
