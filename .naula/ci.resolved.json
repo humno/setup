@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "from": "6d7471591b0c83eb09380de5c35498a9042325079c089d3d10f2bc647be07d8c",
+  "jobs": {
+    "readme": {
+      "run": [
+        ["node",{"source":".github/actions/generate-readme/generate-readme.ts"},"--offline","--repository","humno/setup","--output","README.md"]
+      ],
+      "writes": [
+        "README.md"
+      ],
+      "minutes": 10,
+      "tools": {
+        "node": "24.23.0"
+      }
+    }
+  }
+}
