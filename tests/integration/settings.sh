@@ -17,7 +17,17 @@ else
     work=$(mktemp -d "${TMPDIR:-/tmp}/humno-settings-XXXXXX")
 fi
 log=$work/output.log
-trap 'rm -rf "$work"' EXIT
+
+# A wine server outlives its last program for a moment and still writes its prefix, so each is stopped first.
+clean_up() {
+    for prefix in "$work"/*/wine; do
+        [ -d "$prefix" ] || continue
+        WINEPREFIX=$prefix wineserver --kill || true
+        WINEPREFIX=$prefix wineserver --wait
+    done
+    rm -rf "$work"
+}
+trap clean_up EXIT
 
 unset HUMNO_DEVICE HUMNO_DATA HUMNO_CATALOG HUMNO_CHEZMOI XDG_STATE_HOME
 
